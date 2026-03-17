@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NovaTech — AI Leadership Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.1.0/dist/chartjs-plugin-annotation.min.js"></script>
+  <style>
+    /* ── Reset & Base ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --fg-primary: #191919;
+      --fg-secondary: #707070;
+      --fg-on-inverse: #fff;
+      --bg-primary: #fff;
+      --bg-secondary: #f7f7f7;
+      --border-subtle: #e5e5e5;
+      --border-medium: #8f8f8f;
+      --accent: #0968f6;
+      --accent-dark: #002a69;
+      --accent-teal: #006f93;
+      --attention: #d50b0b;
+      --success: #05823f;
+      --radius-md: 8px;
+      --radius-lg: 16px;
+      --radius-full: 48px;
+      --font: 'Roboto', system-ui, sans-serif;
+    }
+    body { font-family: var(--font); color: var(--fg-primary); background: var(--bg-primary); line-height: 1.4; }
+
+    /* ── App Header ── */
+    .app-header {
+      border-bottom: 1px solid var(--border-subtle);
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 0 8px;
+    }
+    .logo {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: var(--accent);
+    }
+    .logo span { color: var(--fg-primary); }
+    .header-spacer { flex: 1; }
+    .btn-outline {
+      border: 1px solid var(--border-medium);
+      border-radius: var(--radius-full);
+      padding: 6px 16px;
+      font-size: 14px;
+      background: none;
+      cursor: pointer;
+      color: var(--fg-primary);
+      font-family: var(--font);
+      transition: background 0.15s;
+    }
+    .btn-outline:hover { background: var(--bg-secondary); }
+    .header-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(135deg, #f093fb, #f5576c);
+      cursor: pointer;
+    }
+
+    /* ── Tabs ── */
+    .tabs { display: flex; gap: 0; }
+    .tab {
+      padding: 12px 16px;
+      font-size: 16px;
+      color: var(--fg-secondary);
+      cursor: pointer;
+      border: none;
+      background: none;
+      font-family: var(--font);
+      position: relative;
+      border-radius: var(--radius-md);
+      transition: color 0.15s;
+    }
+    .tab:hover { color: var(--fg-primary); }
+    .tab.active {
+      color: var(--fg-primary);
+      font-weight: 700;
+    }
+    .tab.active::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 2px;
+      background: var(--fg-primary);
+      border-radius: 2px;
+    }
+
+    /* ── Main Content ── */
+    .main { max-width: 1400px; margin: 0 auto; }
+
+    /* ── Section Header ── */
+    .section-header {
+      display: flex;
+      align-items: flex-end;
+      gap: 16px;
+      padding: 24px 16px 16px;
+    }
+    .section-header .details { flex: 1; }
+    .section-title { font-size: 24px; font-weight: 700; line-height: 32px; }
+    .section-subtitle { font-size: 16px; color: var(--fg-secondary); line-height: 24px; }
+
+    /* ── Dropdown ── */
+    .dropdown {
+      position: relative;
+      width: 329px;
+    }
+    .dropdown-field {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-medium);
+      border-radius: var(--radius-md);
+      padding: 6px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .dropdown-field:hover { border-color: var(--fg-primary); }
+    .dropdown-content { flex: 1; }
+    .dropdown-label { font-size: 12px; color: var(--fg-secondary); line-height: 16px; }
+    .dropdown-value { font-size: 14px; color: var(--fg-primary); line-height: 20px; }
+    .dropdown-chevron { font-size: 10px; color: var(--fg-secondary); transition: transform 0.2s; }
+    .dropdown.open .dropdown-chevron { transform: rotate(180deg); }
+    .dropdown-menu {
+      display: none;
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0; right: 0;
+      background: var(--bg-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      z-index: 10;
+      overflow: hidden;
+    }
+    .dropdown.open .dropdown-menu { display: block; }
+    .dropdown-option {
+      padding: 10px 16px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background 0.1s;
+    }
+    .dropdown-option:hover { background: var(--bg-secondary); }
+    .dropdown-option.selected { font-weight: 600; color: var(--accent); }
+
+    /* ── Summary Cards ── */
+    .summary-row {
+      display: flex;
+      gap: 8px;
+      padding: 8px 16px;
+      align-items: center;
+      overflow-x: auto;
+    }
+    .summary-card {
+      background: var(--bg-secondary);
+      border-radius: var(--radius-lg);
+      padding: 12px 24px;
+      min-width: 200px;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      flex-shrink: 0;
+    }
+    .summary-card:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    .summary-card.selected { border-color: var(--accent); }
+    .summary-card .card-label {
+      font-size: 12px;
+      color: var(--fg-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      line-height: 16px;
+    }
+    .summary-card .card-value {
+      font-size: 30px;
+      font-weight: 700;
+      line-height: 40px;
+      letter-spacing: -0.6px;
+    }
+    .trend-metric {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 4px;
+    }
+    .trend-icon {
+      font-size: 12px;
+      line-height: 1;
+    }
+    .trend-icon.up { color: var(--success); }
+    .trend-icon.down { color: var(--attention); }
+    .trend-value { font-size: 14px; font-weight: 700; line-height: 20px; }
+    .trend-value.positive { color: var(--fg-primary); }
+    .trend-value.negative { color: var(--attention); }
+    .trend-period { font-size: 14px; color: var(--fg-primary); line-height: 20px; }
+
+    .add-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius-full);
+      background: var(--bg-secondary);
+      border: none;
+      cursor: pointer;
+      font-size: 24px;
+      color: var(--fg-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.15s;
+    }
+    .add-btn:hover { background: #eee; }
+
+    /* ── Chart Section ── */
+    .chart-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 0 16px;
+      flex-wrap: wrap;
+    }
+    .chart-header .details { flex: 1; min-width: 200px; }
+    .chart-title { font-size: 16px; font-weight: 700; line-height: 24px; }
+    .chart-subtitle { font-size: 12px; color: var(--fg-secondary); line-height: 16px; }
+    .toggle-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .toggle {
+      width: 40px;
+      height: 24px;
+      border-radius: 12px;
+      background: #c1c1c1;
+      border: none;
+      cursor: pointer;
+      position: relative;
+      transition: background 0.2s;
+      padding: 0;
+    }
+    .toggle.on { background: var(--accent); }
+    .toggle .knob {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #fff;
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      transition: left 0.2s;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+    .toggle.on .knob { left: 19px; }
+    .toggle-label { font-size: 14px; color: var(--fg-primary); }
+    .filter-chip {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-medium);
+      border-radius: var(--radius-lg);
+      padding: 8px 16px;
+      font-size: 12px;
+      cursor: pointer;
+      border: 1px solid var(--border-medium);
+      font-family: var(--font);
+      transition: background 0.15s;
+    }
+    .filter-chip:hover { background: #eee; }
+    .filter-chip .chip-chevron { font-size: 8px; color: var(--fg-secondary); }
+
+    .chart-container {
+      padding: 16px;
+      position: relative;
+    }
+    .chart-wrapper {
+      position: relative;
+      height: 380px;
+    }
+
+    /* ── Legend ── */
+    .legend {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 16px;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--fg-secondary);
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .legend-item:hover { opacity: 0.7; }
+    .legend-item.hidden { opacity: 0.35; text-decoration: line-through; }
+    .legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    /* ── Breakdown Section ── */
+    .breakdown-section {
+      background: var(--bg-secondary);
+      padding: 0 16px 40px;
+    }
+    .breakdown-header {
+      display: flex;
+      align-items: flex-end;
+      gap: 16px;
+      padding: 24px 16px 16px;
+    }
+    .breakdown-table-wrap {
+      background: var(--bg-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      line-height: 20px;
+    }
+    /* Group header row */
+    thead tr.group-row th {
+      text-align: center;
+      font-weight: 600;
+      font-size: 12px;
+      color: var(--fg-secondary);
+      padding: 12px 16px 0;
+      border-bottom: none;
+    }
+    /* Column headers — ITSS cozy density: 52px height */
+    thead tr.sub-row th {
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--fg-primary);
+      padding: 16px;
+      height: 52px;
+      border-bottom: 1px solid var(--border-subtle);
+      text-align: right;
+      white-space: nowrap;
+    }
+    thead tr.sub-row th:first-child { text-align: left; }
+    /* Body rows — ITSS cozy density: 64px height */
+    tbody td {
+      padding: 16px;
+      height: 64px;
+      text-align: right;
+      border-bottom: 1px solid var(--border-subtle);
+      font-weight: 400;
+      color: var(--fg-primary);
+      font-variant-numeric: tabular-nums;
+    }
+    tbody td:first-child {
+      text-align: left;
+      font-weight: 500;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: var(--bg-secondary); }
+    .badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 20px;
+    }
+    .badge-green {
+      background: #e6f4ed;
+      color: #05823f;
+    }
+    .badge-red {
+      background: #fde8e8;
+      color: #d50b0b;
+    }
+
+    /* ── Tab Panels ── */
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ── Details Tab ── */
+    .details-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      padding: 24px 16px;
+    }
+    .detail-card {
+      background: var(--bg-secondary);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+    }
+    .detail-card h3 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 14px;
+    }
+    .detail-row:last-child { border-bottom: none; }
+    .detail-label { color: var(--fg-secondary); }
+    .detail-value { font-weight: 600; }
+
+    /* ── Milestone markers ── */
+    .milestone-label {
+      background: var(--success);
+      color: #fff;
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    /* ── Modal ── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.4);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-overlay.open {
+      display: flex;
+    }
+    .modal {
+      background: var(--bg-primary);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      width: 620px;
+      max-height: 80vh;
+      overflow-y: auto;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+    .modal-title {
+      font-size: 20px;
+      font-weight: 700;
+    }
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 24px;
+      color: var(--fg-secondary);
+      cursor: pointer;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius-md);
+      transition: background 0.15s;
+    }
+    .modal-close:hover { background: var(--bg-secondary); }
+    .modal-subtitle {
+      font-size: 14px;
+      color: var(--fg-secondary);
+      margin-bottom: 20px;
+    }
+    .modal-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    .modal-card {
+      background: var(--bg-secondary);
+      border: 2px solid transparent;
+      border-radius: var(--radius-lg);
+      padding: 16px 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .modal-card:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    .modal-card.checked { border-color: var(--accent); }
+    .modal-card .card-check {
+      width: 20px;
+      height: 20px;
+      border-radius: 4px;
+      border: 2px solid var(--border-medium);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      color: transparent;
+      flex-shrink: 0;
+      transition: all 0.15s;
+    }
+    .modal-card.checked .card-check {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .modal-card .card-info { flex: 1; }
+    .modal-card .card-info-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--fg-primary);
+    }
+    .modal-card .card-info-value {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--fg-primary);
+      line-height: 28px;
+    }
+    .modal-card .card-info-trend {
+      font-size: 12px;
+      color: var(--fg-secondary);
+    }
+    .modal-card .color-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-full);
+      padding: 8px 24px;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: var(--font);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-primary:hover { background: #0756d0; }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #fafafa; }
+    ::-webkit-scrollbar-thumb { background: #c1c1c1; border-radius: 100px; }
+  </style>
+</head>
+<body>
+
+<!-- App Header -->
+<div class="app-header">
+  <div class="header-top">
+    <div class="logo">Nova<span>Tech</span></div>
+    <div class="header-spacer"></div>
+    <button class="btn-outline" id="downloadBtn">Download Report</button>
+    <div class="header-avatar"></div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" data-tab="overview">Overview</button>
+    <button class="tab" data-tab="details">Details</button>
+  </div>
+</div>
+
+<!-- Tab: Overview -->
+<div class="tab-panel active" id="panel-overview">
+  <div class="main">
+
+    <!-- Total Usage Section -->
+    <div style="display:flex; align-items:center; gap:16px; padding-right:16px;">
+      <div class="section-header" style="flex:1;">
+        <div class="details">
+          <div class="section-title">Total Usage per Application</div>
+          <div class="section-subtitle">Total includes Web, Mobile, and Slack</div>
+        </div>
+      </div>
+      <div class="dropdown" id="periodDropdown">
+        <div class="dropdown-field" onclick="toggleDropdown()">
+          <div class="dropdown-content">
+            <div class="dropdown-label">Compare Period</div>
+            <div class="dropdown-value" id="periodValue">Weekly: Data as of: Mar 10, 2026</div>
+          </div>
+          <span class="dropdown-chevron">&#9660;</span>
+        </div>
+        <div class="dropdown-menu">
+          <div class="dropdown-option selected" onclick="selectPeriod('weekly')">Weekly</div>
+          <div class="dropdown-option" onclick="selectPeriod('monthly')">Monthly</div>
+          <div class="dropdown-option" onclick="selectPeriod('quarterly')">Quarterly</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="summary-row" id="summaryCards">
+      <!-- Populated by JS -->
+    </div>
+
+    <!-- Chart Section -->
+    <div class="chart-header" style="margin-top:8px;">
+      <div class="details">
+        <div class="chart-title">Application Compare</div>
+        <div class="chart-subtitle">Data as of: Mar 10, 2026</div>
+      </div>
+      <div class="toggle-group">
+        <button class="toggle on" id="eventToggle" onclick="toggleEvents()">
+          <div class="knob"></div>
+        </button>
+        <span class="toggle-label">Show event marker</span>
+      </div>
+      <button class="filter-chip" id="rangeChip" onclick="toggleRangeMenu()">
+        <span id="rangeLabel">Last 12 weeks</span>
+        <span class="chip-chevron">&#9660;</span>
+      </button>
+    </div>
+
+    <div class="chart-container">
+      <div class="chart-wrapper">
+        <canvas id="agentChart"></canvas>
+      </div>
+    </div>
+
+    <div class="legend" id="chartLegend">
+      <!-- Populated by JS -->
+    </div>
+
+  </div>
+
+  <!-- Breakdown Section -->
+  <div class="breakdown-section">
+    <div class="main">
+      <div class="breakdown-header">
+        <div class="details">
+          <div class="section-title">Application Breakdown</div>
+          <div class="section-subtitle">Data as of: Mar 10, 2026</div>
+        </div>
+      </div>
+      <div class="breakdown-table-wrap">
+        <table>
+          <thead>
+            <tr class="sub-row">
+              <th>Application</th>
+              <th>Total</th>
+              <th>Auto Complete</th>
+              <th>Search</th>
+              <th>Chat</th>
+              <th>Web</th>
+              <th>Mobile</th>
+              <th>Slack</th>
+              <th>Upvote</th>
+              <th>Downvote</th>
+            </tr>
+          </thead>
+          <tbody id="breakdownBody">
+            <!-- Populated by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Tab: Details -->
+<div class="tab-panel" id="panel-details">
+  <div class="main">
+    <div class="section-header">
+      <div class="details">
+        <div class="section-title">Application Details</div>
+        <div class="section-subtitle">Detailed metrics and configuration per application</div>
+      </div>
+    </div>
+    <div class="details-grid" id="detailsGrid">
+      <!-- Populated by JS -->
+    </div>
+  </div>
+</div>
+
+<!-- Add Application Modal -->
+<div class="modal-overlay" id="addAppModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title">Manage Applications</h2>
+      <button class="modal-close" onclick="closeModal()">&times;</button>
+    </div>
+    <p class="modal-subtitle">Select applications to display on the dashboard</p>
+    <div class="modal-cards" id="modalCards"></div>
+    <div class="modal-footer">
+      <button class="btn-outline" onclick="closeModal()">Cancel</button>
+      <button class="btn-primary" onclick="applyModal()">Apply</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Data ──
+let currentPeriod = 'weekly';
+
+const AGENTS = [
+  { name: 'ChatGPT',      selected: true,  visible: true,  color: '#0968f6' },
+  { name: 'Gemini',       selected: true,  visible: true,  color: '#002a69' },
+  { name: 'Glean',        selected: true,  visible: true,  color: '#006f93' },
+  { name: 'Workday AI',   selected: false, visible: true,  color: '#6b21a8' },
+  { name: 'DeepSights',   selected: false, visible: true,  color: '#b45309' },
+  { name: 'Copilot',      selected: false, visible: false, color: '#0e7a6e' },
+  { name: 'Jasper',       selected: false, visible: false, color: '#c2410c' },
+  { name: 'Notion AI',    selected: false, visible: false, color: '#374151' },
+  { name: 'Grammarly',    selected: false, visible: false, color: '#15803d' },
+  { name: 'Tableau AI',   selected: false, visible: false, color: '#7c3aed' },
+];
+
+const PERIOD_CONFIG = {
+  weekly: {
+    label: 'Weekly',
+    dateLabel: 'Mar 10, 2026',
+    trendLabel: 'WoW',
+    labels: ['Jan 06','Jan 13','Jan 20','Jan 27','Feb 03','Feb 10','Feb 17','Feb 24','Mar 03','Mar 10'],
+    totals:  { 'ChatGPT': 8472, 'Gemini': 6318, 'Glean': 5891, 'Workday AI': 982, 'DeepSights': 754, 'Copilot': 621, 'Jasper': 438, 'Notion AI': 392, 'Grammarly': 315, 'Tableau AI': 187 },
+    trends:  { 'ChatGPT': 5.23, 'Gemini': -2.17, 'Glean': -1.44, 'Workday AI': 3.81, 'DeepSights': 8.12, 'Copilot': 11.40, 'Jasper': -4.82, 'Notion AI': 2.15, 'Grammarly': 1.03, 'Tableau AI': 18.50 },
+    series: {
+      'ChatGPT':    [3200, 4100, 5300, 5800, 5200, 4100, 4600, 6800, 5900, 5400],
+      'Gemini':     [null, null, null, 5600, 5100, 4800, 4200, 4500, 5800, 6100],
+      'Glean':      [null, null, null, null, 5300, 6200, 5800, 6500, 7100, 5600],
+      'Workday AI': [420, 480, 510, 550, 620, 680, 740, 810, 900, 982],
+      'DeepSights': [null, null, null, null, null, null, 310, 420, 580, 754],
+      'Copilot':    [null, null, null, null, null, 180, 280, 390, 510, 621],
+      'Jasper':     [320, 380, 410, 460, 490, 510, 480, 460, 450, 438],
+      'Notion AI':  [null, null, null, null, null, null, null, 210, 320, 392],
+      'Grammarly':  [180, 200, 220, 240, 260, 270, 280, 290, 300, 315],
+      'Tableau AI': [null, null, null, null, null, null, null, null, 95, 187],
+    },
+    events: [
+      { week: 3, label: 'ChatGPT Onboarding' },
+      { week: 4, label: 'Gemini Pilot Launch' },
+      { week: 8, label: 'Glean Enterprise Rollout' },
+    ],
+  },
+  monthly: {
+    label: 'Monthly',
+    dateLabel: 'Mar 01, 2026',
+    trendLabel: 'MoM',
+    labels: ['Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar'],
+    totals:  { 'ChatGPT': 34210, 'Gemini': 25840, 'Glean': 22190, 'Workday AI': 3720, 'DeepSights': 2810, 'Copilot': 2480, 'Jasper': 1760, 'Notion AI': 1540, 'Grammarly': 1280, 'Tableau AI': 720 },
+    trends:  { 'ChatGPT': 8.41, 'Gemini': -3.62, 'Glean': 4.18, 'Workday AI': 6.25, 'DeepSights': 12.30, 'Copilot': 14.80, 'Jasper': -6.10, 'Notion AI': 5.40, 'Grammarly': 2.30, 'Tableau AI': 24.10 },
+    series: {
+      'ChatGPT':    [12800, 14600, 18200, 21400, 22100, 19800, 24600, 28200, 34210],
+      'Gemini':     [null, null, null, 16200, 18400, 20100, 22800, 24600, 25840],
+      'Glean':      [null, null, null, null, 14800, 17200, 19600, 20800, 22190],
+      'Workday AI': [1600, 1800, 2050, 2280, 2540, 2810, 3100, 3420, 3720],
+      'DeepSights': [null, null, null, null, null, null, 1240, 1980, 2810],
+      'Copilot':    [null, null, null, null, null, 680, 1120, 1780, 2480],
+      'Jasper':     [1280, 1520, 1640, 1840, 1960, 2040, 1920, 1840, 1760],
+      'Notion AI':  [null, null, null, null, null, null, null, 840, 1540],
+      'Grammarly':  [720, 800, 880, 960, 1040, 1080, 1120, 1180, 1280],
+      'Tableau AI': [null, null, null, null, null, null, null, null, 720],
+    },
+    events: [
+      { week: 3, label: 'ChatGPT Onboarding' },
+      { week: 4, label: 'Gemini Pilot Launch' },
+      { week: 6, label: 'Glean Enterprise Rollout' },
+    ],
+  },
+  quarterly: {
+    label: 'Quarterly',
+    dateLabel: 'Q1 2026',
+    trendLabel: 'QoQ',
+    labels: ['Q1 2024','Q2 2024','Q3 2024','Q4 2024','Q1 2025','Q2 2025','Q3 2025','Q4 2025','Q1 2026'],
+    totals:  { 'ChatGPT': 102400, 'Gemini': 78200, 'Glean': 64800, 'Workday AI': 11200, 'DeepSights': 8400, 'Copilot': 7200, 'Jasper': 5280, 'Notion AI': 4600, 'Grammarly': 3840, 'Tableau AI': 2160 },
+    trends:  { 'ChatGPT': 12.8, 'Gemini': -1.9, 'Glean': 9.4, 'Workday AI': 15.2, 'DeepSights': 22.6, 'Copilot': 18.40, 'Jasper': -8.20, 'Notion AI': 7.60, 'Grammarly': 3.10, 'Tableau AI': 32.50 },
+    series: {
+      'ChatGPT':    [28400, 36200, 48600, 58200, 64800, 72400, 82100, 90800, 102400],
+      'Gemini':     [null, null, null, 32400, 42800, 52600, 61200, 72400, 78200],
+      'Glean':      [null, null, null, null, 24600, 36800, 45200, 56400, 64800],
+      'Workday AI': [2400, 3200, 4800, 5600, 6800, 7600, 8400, 9600, 11200],
+      'DeepSights': [null, null, null, null, null, null, 3200, 5800, 8400],
+      'Copilot':    [null, null, null, null, null, 2040, 3360, 5340, 7200],
+      'Jasper':     [3840, 4560, 4920, 5520, 5880, 6120, 5760, 5520, 5280],
+      'Notion AI':  [null, null, null, null, null, null, null, 2520, 4600],
+      'Grammarly':  [2160, 2400, 2640, 2880, 3120, 3240, 3360, 3540, 3840],
+      'Tableau AI': [null, null, null, null, null, null, null, null, 2160],
+    },
+    events: [
+      { week: 3, label: 'ChatGPT Onboarding' },
+      { week: 4, label: 'Gemini Pilot Launch' },
+      { week: 6, label: 'Glean Enterprise Rollout' },
+    ],
+  },
+};
+
+function getPeriod() { return PERIOD_CONFIG[currentPeriod]; }
+
+const BREAKDOWN = [
+  { name: 'ChatGPT',    total: 8472, auto: 1240, search: 892,  chat: 6340, web: 5120, mobile: 2108, slack: 1244, up: 612, down: 89 },
+  { name: 'Gemini',     total: 6318, auto: 980,  search: 1102, chat: 4236, web: 3890, mobile: 1560, slack: 868,  up: 487, down: 124 },
+  { name: 'Glean',      total: 5891, auto: 320,  search: 3420, chat: 2151, web: 3210, mobile: 890,  slack: 1791, up: 534, down: 67 },
+  { name: 'Workday AI', total: 982,  auto: 110,  search: 340,  chat: 532,  web: 620,  mobile: 210,  slack: 152,  up: 189, down: 31 },
+  { name: 'DeepSights', total: 754,  auto: 85,   search: 290,  chat: 379,  web: 480,  mobile: 142,  slack: 132,  up: 210, down: 18 },
+  { name: 'Copilot',    total: 621,  auto: 410,  search: 48,   chat: 163,  web: 0,    mobile: 0,    slack: 621,  up: 178, down: 22 },
+  { name: 'Jasper',     total: 438,  auto: 62,   search: 34,   chat: 342,  web: 380,  mobile: 58,   slack: 0,    up: 95,  down: 41 },
+  { name: 'Notion AI',  total: 392,  auto: 180,  search: 72,   chat: 140,  web: 340,  mobile: 52,   slack: 0,    up: 142, down: 12 },
+  { name: 'Grammarly',  total: 315,  auto: 280,  search: 0,    chat: 35,   web: 210,  mobile: 105,  slack: 0,    up: 198, down: 8 },
+  { name: 'Tableau AI', total: 187,  auto: 0,    search: 120,  chat: 67,   web: 187,  mobile: 0,    slack: 0,    up: 64,  down: 5 },
+];
+
+const DETAIL_INFO = [
+  { name: 'ChatGPT', provider: 'OpenAI', model: 'GPT-4o', license: 'Enterprise', seats: 2400, avgDaily: 847, topDept: 'Engineering', satisfaction: '92%' },
+  { name: 'Gemini', provider: 'Google', model: 'Gemini 1.5 Pro', license: 'Business', seats: 1800, avgDaily: 632, topDept: 'Marketing', satisfaction: '87%' },
+  { name: 'Glean', provider: 'Glean', model: 'Glean Search AI', license: 'Enterprise', seats: 3200, avgDaily: 589, topDept: 'Operations', satisfaction: '91%' },
+  { name: 'Workday AI', provider: 'Workday', model: 'Workday Assistant', license: 'Platform', seats: 5000, avgDaily: 98, topDept: 'HR', satisfaction: '78%' },
+  { name: 'DeepSights', provider: 'Internal', model: 'DS-v3', license: 'Internal', seats: 600, avgDaily: 75, topDept: 'Data Science', satisfaction: '94%' },
+  { name: 'Copilot', provider: 'Microsoft', model: 'GPT-4 Turbo', license: 'M365 E5', seats: 1200, avgDaily: 62, topDept: 'Engineering', satisfaction: '85%' },
+  { name: 'Jasper', provider: 'Jasper AI', model: 'Jasper Chat', license: 'Business', seats: 400, avgDaily: 44, topDept: 'Marketing', satisfaction: '80%' },
+  { name: 'Notion AI', provider: 'Notion', model: 'Notion AI', license: 'Enterprise', seats: 800, avgDaily: 39, topDept: 'Product', satisfaction: '88%' },
+  { name: 'Grammarly', provider: 'Grammarly', model: 'GrammarlyGO', license: 'Business', seats: 2200, avgDaily: 32, topDept: 'Legal', satisfaction: '90%' },
+  { name: 'Tableau AI', provider: 'Salesforce', model: 'Einstein GPT', license: 'Enterprise', seats: 350, avgDaily: 19, topDept: 'Finance', satisfaction: '82%' },
+];
+
+// ── Summary Cards ──
+function renderSummaryCards() {
+  const p = getPeriod();
+  const container = document.getElementById('summaryCards');
+  container.innerHTML = AGENTS.filter(a => a.visible).map(a => {
+    const i = AGENTS.indexOf(a);
+    const total = p.totals[a.name];
+    const trend = p.trends[a.name];
+    return `
+    <div class="summary-card ${a.selected ? 'selected' : ''}" data-index="${i}" onclick="toggleCard(${i})">
+      <div class="card-label">${a.name}</div>
+      <div class="card-value">${total.toLocaleString()}</div>
+      <div class="trend-metric">
+        <span class="trend-icon ${trend >= 0 ? 'up' : 'down'}">${trend >= 0 ? '&#9650;' : '&#9660;'}</span>
+        <span class="trend-value ${trend >= 0 ? 'positive' : 'negative'}">${trend.toFixed(2)}%</span>
+        <span class="trend-period">(${p.trendLabel})</span>
+      </div>
+    </div>`;
+  }).join('') + `<button class="add-btn" title="Add application" onclick="openModal()">+</button>`;
+}
+
+function toggleCard(index) {
+  AGENTS[index].selected = !AGENTS[index].selected;
+  renderSummaryCards();
+  updateChart();
+  renderLegend();
+  renderBreakdown();
+}
+
+// ── Dropdown ──
+function toggleDropdown() {
+  document.getElementById('periodDropdown').classList.toggle('open');
+}
+function selectPeriod(key) {
+  currentPeriod = key;
+  const p = getPeriod();
+  document.getElementById('periodValue').textContent = `${p.label}: Data as of: ${p.dateLabel}`;
+  document.getElementById('periodDropdown').classList.remove('open');
+  document.querySelectorAll('.dropdown-option').forEach(o => {
+    o.classList.toggle('selected', o.textContent.trim() === p.label);
+  });
+  renderSummaryCards();
+  updateChart();
+  resetRange();
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest('#periodDropdown')) {
+    document.getElementById('periodDropdown').classList.remove('open');
+  }
+});
+
+// ── Tabs ──
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('panel-' + tab.dataset.tab).classList.add('active');
+  });
+});
+
+// ── Chart ──
+let showEvents = true;
+let chart;
+
+// Custom plugin: draws green diamond markers above chart area with dashed drop lines
+const eventMarkerPlugin = {
+  id: 'eventMarkers',
+  afterDraw(chart) {
+    if (!showEvents) return;
+    const { ctx, chartArea, scales: { x } } = chart;
+    const markerY = chartArea.top - 14; // above the chart area
+    const diamondSize = 7;
+
+    getPeriod().events.forEach(ev => {
+      const px = x.getPixelForValue(ev.week);
+
+      // Dashed vertical line from top of chart to bottom
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = 'rgba(5, 130, 63, 0.35)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(px, chartArea.top);
+      ctx.lineTo(px, chartArea.bottom);
+      ctx.stroke();
+      ctx.restore();
+
+      // Green diamond marker above chart
+      ctx.save();
+      ctx.fillStyle = '#05823f';
+      ctx.beginPath();
+      ctx.moveTo(px, markerY - diamondSize);
+      ctx.lineTo(px + diamondSize, markerY);
+      ctx.lineTo(px, markerY + diamondSize);
+      ctx.lineTo(px - diamondSize, markerY);
+      ctx.closePath();
+      ctx.fill();
+
+      // White border on diamond
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.restore();
+    });
+  }
+};
+
+// Event marker hover label — drawn by plugin when hovering near a marker
+let hoveredEvent = null;
+
+const eventMarkerHoverPlugin = {
+  id: 'eventMarkerHover',
+  afterDraw(chart) {
+    if (!showEvents || hoveredEvent === null) return;
+    const { ctx, chartArea, scales: { x } } = chart;
+    const ev = getPeriod().events[hoveredEvent];
+    const px = x.getPixelForValue(ev.week);
+    const labelY = chartArea.top - 36;
+
+    ctx.save();
+    ctx.font = "600 11px 'Roboto', sans-serif";
+    const textWidth = ctx.measureText(ev.label).width;
+    const padH = 10, padV = 5;
+    const boxW = textWidth + padH * 2;
+    const boxH = 16 + padV * 2;
+    const boxX = px - boxW / 2;
+    const boxY = labelY - boxH / 2;
+
+    // Tooltip box
+    ctx.fillStyle = '#363636';
+    ctx.beginPath();
+    ctx.roundRect(boxX, boxY, boxW, boxH, 6);
+    ctx.fill();
+
+    // Arrow
+    ctx.beginPath();
+    ctx.moveTo(px - 5, boxY + boxH);
+    ctx.lineTo(px, boxY + boxH + 5);
+    ctx.lineTo(px + 5, boxY + boxH);
+    ctx.closePath();
+    ctx.fill();
+
+    // Text
+    ctx.fillStyle = '#fff';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(ev.label, px, labelY);
+    ctx.restore();
+  }
+};
+
+function buildAnnotations() {
+  return {};
+}
+
+function getVisibleDatasets() {
+  const p = getPeriod();
+  return AGENTS.filter(a => a.selected && p.series[a.name]).map(a => ({
+    label: a.name,
+    data: p.series[a.name],
+    borderColor: a.color,
+    backgroundColor: a.color,
+    borderWidth: 2.5,
+    pointRadius: 5,
+    pointBackgroundColor: a.color,
+    pointBorderColor: '#fff',
+    pointBorderWidth: 2,
+    pointHoverRadius: 7,
+    tension: 0,
+    spanGaps: true,
+  }));
+}
+
+function createChart() {
+  const ctx = document.getElementById('agentChart').getContext('2d');
+  chart = new Chart(ctx, {
+    type: 'line',
+    plugins: [eventMarkerPlugin, eventMarkerHoverPlugin],
+    data: {
+      labels: getPeriod().labels,
+      datasets: getVisibleDatasets(),
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: false,
+      layout: {
+        padding: { top: 70 },
+      },
+      interaction: {
+        mode: 'index',
+        intersect: false,
+      },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#363636',
+          titleFont: { weight: 'bold', size: 12 },
+          bodyFont: { size: 12 },
+          padding: 12,
+          cornerRadius: 8,
+          caretSize: 6,
+          callbacks: {
+            label: ctx => `  ${ctx.dataset.label}    ${ctx.parsed.y != null ? ctx.parsed.y.toLocaleString() : '—'}`,
+          },
+        },
+        annotation: {
+          annotations: buildAnnotations(),
+        },
+      },
+      scales: {
+        x: {
+          grid: { display: false },
+          ticks: { font: { size: 12 }, color: '#707070' },
+          border: { color: '#8f8f8f' },
+        },
+        y: {
+          position: 'right',
+          grid: { color: '#e5e5e5' },
+          ticks: {
+            font: { size: 12 },
+            color: '#707070',
+            callback: v => v.toLocaleString(),
+          },
+          border: { color: '#8f8f8f' },
+        },
+      },
+    },
+  });
+
+  // Hover detection for event marker labels
+  const canvas = document.getElementById('agentChart');
+  canvas.addEventListener('mousemove', (e) => {
+    if (!showEvents) return;
+    const rect = canvas.getBoundingClientRect();
+    const mouseX = e.clientX - rect.left;
+    const mouseY = e.clientY - rect.top;
+    const { chartArea, scales: { x } } = chart;
+    const markerY = chartArea.top - 14;
+    let found = null;
+    getPeriod().events.forEach((ev, i) => {
+      const px = x.getPixelForValue(ev.week);
+      if (Math.abs(mouseX - px) < 12 && Math.abs(mouseY - markerY) < 16) {
+        found = i;
+      }
+    });
+    if (found !== hoveredEvent) {
+      hoveredEvent = found;
+      chart.draw();
+    }
+  });
+  canvas.addEventListener('mouseleave', () => {
+    if (hoveredEvent !== null) {
+      hoveredEvent = null;
+      chart.draw();
+    }
+  });
+}
+
+function updateChart() {
+  chart.data.labels = getPeriod().labels;
+  chart.data.datasets = getVisibleDatasets();
+  chart.options.plugins.annotation.annotations = buildAnnotations();
+  chart.update();
+}
+
+// ── Toggle Events ──
+function toggleEvents() {
+  showEvents = !showEvents;
+  document.getElementById('eventToggle').classList.toggle('on', showEvents);
+  updateChart();
+}
+
+// ── Range chip (simple toggle) ──
+const PERIOD_RANGES = {
+  weekly:    ['Last 12 weeks', 'Last 8 weeks', 'Last 4 weeks'],
+  monthly:   ['Last 12 months', 'Last 6 months', 'Last 3 months'],
+  quarterly: ['Last 8 quarters', 'Last 4 quarters', 'Last 2 quarters'],
+};
+let rangeIdx = 0;
+function resetRange() {
+  rangeIdx = 0;
+  document.getElementById('rangeLabel').textContent = PERIOD_RANGES[currentPeriod][0];
+}
+function toggleRangeMenu() {
+  const ranges = PERIOD_RANGES[currentPeriod];
+  rangeIdx = (rangeIdx + 1) % ranges.length;
+  document.getElementById('rangeLabel').textContent = ranges[rangeIdx];
+}
+
+// ── Legend ──
+function renderLegend() {
+  const container = document.getElementById('chartLegend');
+  container.innerHTML = AGENTS.filter(a => getPeriod().series[a.name]).map(a => `
+    <div class="legend-item ${a.selected ? '' : 'hidden'}" onclick="toggleCard(${AGENTS.indexOf(a)})">
+      <div class="legend-dot" style="background:${a.color}"></div>
+      ${a.name}
+    </div>
+  `).join('');
+}
+
+// ── Breakdown Table ──
+function renderBreakdown() {
+  const body = document.getElementById('breakdownBody');
+  const selectedNames = AGENTS.filter(a => a.selected).map(a => a.name);
+  body.innerHTML = BREAKDOWN.filter(r => selectedNames.includes(r.name)).map(r => `
+    <tr>
+      <td>${r.name}</td>
+      <td>${r.total.toLocaleString()}</td>
+      <td>${r.auto.toLocaleString()}</td>
+      <td>${r.search.toLocaleString()}</td>
+      <td>${r.chat.toLocaleString()}</td>
+      <td>${r.web.toLocaleString()}</td>
+      <td>${r.mobile.toLocaleString()}</td>
+      <td>${r.slack.toLocaleString()}</td>
+      <td><span class="badge badge-green">${r.up.toLocaleString()}</span></td>
+      <td><span class="badge badge-red">${r.down.toLocaleString()}</span></td>
+    </tr>
+  `).join('');
+}
+
+// ── Details Tab ──
+function renderDetails() {
+  const grid = document.getElementById('detailsGrid');
+  grid.innerHTML = DETAIL_INFO.map(d => `
+    <div class="detail-card">
+      <h3>${d.name}</h3>
+      <div class="detail-row"><span class="detail-label">Provider</span><span class="detail-value">${d.provider}</span></div>
+      <div class="detail-row"><span class="detail-label">Model</span><span class="detail-value">${d.model}</span></div>
+      <div class="detail-row"><span class="detail-label">License</span><span class="detail-value">${d.license}</span></div>
+      <div class="detail-row"><span class="detail-label">Total Seats</span><span class="detail-value">${d.seats.toLocaleString()}</span></div>
+      <div class="detail-row"><span class="detail-label">Avg Daily Usage</span><span class="detail-value">${d.avgDaily.toLocaleString()}</span></div>
+      <div class="detail-row"><span class="detail-label">Top Department</span><span class="detail-value">${d.topDept}</span></div>
+      <div class="detail-row"><span class="detail-label">Satisfaction</span><span class="detail-value">${d.satisfaction}</span></div>
+    </div>
+  `).join('');
+}
+
+// ── Add Application Modal ──
+let modalSelections = [];
+
+function openModal() {
+  const p = getPeriod();
+  modalSelections = AGENTS.map(a => a.selected);
+  const container = document.getElementById('modalCards');
+  container.innerHTML = AGENTS.map((a, i) => {
+    const total = p.totals[a.name];
+    const trend = p.trends[a.name];
+    return `
+    <div class="modal-card ${modalSelections[i] ? 'checked' : ''}" onclick="toggleModalCard(${i})">
+      <div class="card-check">&#10003;</div>
+      <div class="color-dot" style="background:${a.color}"></div>
+      <div class="card-info">
+        <div class="card-info-name">${a.name}</div>
+        <div class="card-info-value">${total.toLocaleString()}</div>
+        <div class="card-info-trend">${trend >= 0 ? '&#9650;' : '&#9660;'} ${trend.toFixed(2)}% (${p.trendLabel})</div>
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('addAppModal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('addAppModal').classList.remove('open');
+}
+
+function toggleModalCard(index) {
+  modalSelections[index] = !modalSelections[index];
+  const cards = document.querySelectorAll('.modal-card');
+  cards[index].classList.toggle('checked', modalSelections[index]);
+}
+
+function applyModal() {
+  AGENTS.forEach((a, i) => {
+    a.selected = modalSelections[i];
+    a.visible = modalSelections[i];
+  });
+  renderSummaryCards();
+  updateChart();
+  renderLegend();
+  renderBreakdown();
+  closeModal();
+}
+
+// Close modal on overlay click
+document.getElementById('addAppModal').addEventListener('click', (e) => {
+  if (e.target === e.currentTarget) closeModal();
+});
+
+// ── Download Report ──
+document.getElementById('downloadBtn').addEventListener('click', () => {
+  alert('Report download initiated.\n\nIn production, this would generate a PDF/CSV export of the current dashboard view.');
+});
+
+// ── Init ──
+renderSummaryCards();
+createChart();
+renderLegend();
+renderBreakdown();
+renderDetails();
+</script>
+</body>
+</html>
